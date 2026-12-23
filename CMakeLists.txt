@@ -56,7 +56,9 @@ if (WIN32)
 endif()
 
 include_directories("source")
-file(GLOB SOURCES "source/Media/*.cpp" "source/Fallout/*.cpp")
+file(GLOB SOURCES "source/Media/*.cpp" "source/Fallout/*.cpp" "source/Gui/*.cpp")
 
 add_executable(main "main.cpp" ${SOURCES})
 target_link_libraries(main ${SDL2_LIBRARIES} ${SDL2_TTF_LIBRARIES} ${ZLIB_LIBRARIES})
+
+file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/data" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")

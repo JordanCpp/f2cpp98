@@ -12,6 +12,7 @@
 #include <Fallout/MapReader.hpp>
 #include <Fallout/MapView.hpp>
 #include <Fallout/ProtoManager.hpp>
+#include <Fallout/GameHud.hpp>
 
 namespace Fallout
 {
@@ -31,6 +32,10 @@ namespace Fallout
 		FrmIdResolver       _frmResolver;
 		ProtoManager        _protoManager;
 		MapReader           _mapReader;
+
+		Media::FontManager  _fontManager;
+		Media::TextManager  _textManager;
+		GameHud             _hud;
 
 		Engine(const Engine&);
 		Engine& operator=(const Engine&);

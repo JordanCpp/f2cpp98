@@ -13,7 +13,9 @@ namespace Fallout
 		_spriteManager(_render, _datManager, _palette, _frmReader),
 		_mapView(_window.Size(), _frmResolver),
 		_protoManager(_datManager),
-		_mapReader(_protoManager)
+		_mapReader(_protoManager),
+		_textManager(_render, _fontManager),
+		_hud(_textManager, _mapView)
 	{
 		if (!_datManager.AddArchive("master.dat"))
 		{
@@ -57,6 +59,11 @@ namespace Fallout
 		Media::Event event;
 		while (_eventManager.GetEvent(event))
 		{
+			if (_hud.HandleEvent(event))
+			{
+				continue;
+			}
+
 			if (event.Type == Media::IsEventQuit)
 			{
 				_eventManager.StopEvent();
@@ -66,6 +73,8 @@ namespace Fallout
 
 	void Engine::Update(unsigned int dtMs)
 	{
+		_hud.Update(dtMs);
+
 		static bool rWasDown = false;
 		bool rDown = _eventManager.IsKeyDown(Media::KeyR);
 		if (rDown && !rWasDown)
@@ -109,6 +118,7 @@ namespace Fallout
 	{
 		_render.Clear();
 		_mapView.Draw(_render, _mapData, _tilesLst, _spriteManager);
+		_hud.Render(_render);
 		_render.Present();
 	}
 
