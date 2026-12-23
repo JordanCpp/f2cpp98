@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: GPL-3.0-or-later Copyright (C) 2026-present Evgeny Zoshchuk (JordanCpp)
+
+#ifndef GUI_COMBO_BOX_HPP
+#define GUI_COMBO_BOX_HPP
+
+#include <string>
+#include <vector>
+#include <Media/TextManager.hpp>
+#include <GUI/Widget.hpp>
+
+namespace Gui
+{
+	typedef void (*ComboBoxCallback)(int selectedIndex, void* userData);
+
+	class ComboBox : public Widget
+	{
+	private:
+		Media::TextManager& _textManager;
+		std::vector<std::string> _items;
+		int                      _selectedIndex;
+		int                      _scrollOffset;
+		int                      _maxVisibleItems;
+		bool                     _isExpanded;
+		int                      _itemHeight;
+
+		std::string              _fontPath;
+		int                      _fontSize;
+		Media::Color             _textColor;
+		Media::Color             _borderColor;
+		Media::Color             _selectedColor;
+
+		ComboBoxCallback         _onItemSelected;
+		void* _userData;
+
+	public:
+		ComboBox(Media::TextManager& textManager, int x, int y, int width, int height, int itemHeight);
+
+		virtual void Render(Media::Render& render);
+		virtual bool HandleEvent(const Media::Event& event);
+
+		void AddItem(const std::string& item);
+		void SetItems(const std::vector<std::string>& items);
+		void ClearItems();
+		void SetSelectedIndex(int index);
+		void SetMaxVisibleItems(int count);
+		void SetCallback(ComboBoxCallback callback, void* userData = NULL);
+
+		int GetSelectedIndex() const;
+		const std::string& GetSelectedItem() const;
+	};
+}
+
+#endif

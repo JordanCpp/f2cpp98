@@ -71,6 +71,17 @@ namespace Media
 				dstEvent.Mouse.PosY = event.button.y;
 				return true;
 			}
+			else if (event.type == SDL_MOUSEWHEEL)
+			{
+				dstEvent.Type = IsEventMouseWheel;
+				int delta = event.wheel.y;
+				if (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED)
+				{
+					delta = -delta;
+				}
+				dstEvent.Wheel.DeltaY = delta;
+				return true;
+			}
 		}
 
 		return false;

@@ -47,6 +47,7 @@ namespace Fallout
 		Engine();
 		~Engine();
 		void Run();
+		bool Engine::LoadMap(const std::string& mapPath);
 	};
 }
 

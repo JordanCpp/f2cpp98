@@ -8,13 +8,18 @@
 #include <Media/TextManager.hpp>
 #include <GUI/GuiManager.hpp>
 #include <GUI/Button.hpp>
+#include <GUI/ComboBox.hpp>
+#include <Fallout/DatManager.hpp>
 #include <Fallout/MapView.hpp>
 
 namespace Fallout
 {
+	class Engine;
+
 	class GameHud
 	{
 	private:
+		Engine& _engine;
 		MapView& _mapView;
 		Gui::GuiManager _gui;
 
@@ -22,6 +27,7 @@ namespace Fallout
 		Gui::Button     _elev0Btn;
 		Gui::Button     _elev1Btn;
 		Gui::Button     _elev2Btn;
+		Gui::ComboBox   _mapCombo;
 
 		GameHud(const GameHud&);
 		GameHud& operator=(const GameHud&);
@@ -30,10 +36,12 @@ namespace Fallout
 		static void OnSetElev0(void* userData);
 		static void OnSetElev1(void* userData);
 		static void OnSetElev2(void* userData);
+		static void OnMapSelected(int selectedIndex, void* userData);
 	public:
-		GameHud(Media::TextManager& textManager, MapView& mapView);
+		GameHud(Engine& engine, Media::TextManager& textManager, MapView& mapView);
 		~GameHud();
-
+		void GameHud::Init(const DatManager& datManager);
+		void SetActiveMap(const std::string& mapPath);
 		bool HandleEvent(const Media::Event& event);
 		void Update(unsigned int dtMs);
 		void Render(Media::Render& render);

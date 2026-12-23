@@ -32,6 +32,7 @@ namespace Fallout
 		bool AddArchive(const std::string& datPath);
 		bool HasFile(const std::string& virtualPath) const;
 		bool ReadFile(const std::string& virtualPath, std::vector<unsigned char>& outBuffer) const;
+		void GetFilesByExtension(const std::string& ext, std::vector<std::string>& outFiles) const;
 	};
 }
 

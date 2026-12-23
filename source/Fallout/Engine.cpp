@@ -15,7 +15,7 @@ namespace Fallout
 		_protoManager(_datManager),
 		_mapReader(_protoManager),
 		_textManager(_render, _fontManager),
-		_hud(_textManager, _mapView)
+		_hud(*this, _textManager, _mapView)
 	{
 		if (!_datManager.AddArchive("master.dat"))
 		{
@@ -37,17 +37,16 @@ namespace Fallout
 		}
 
 		_protoManager.Init();
-
-		std::vector<unsigned char> mapBuf;
-		if (!_datManager.ReadFile("maps/kladwtwn.map", mapBuf) || !_mapReader.ReadFromBuffer(mapBuf, _mapData))
-		{
-			throw std::runtime_error("Failed to load maps/kladwtwn.map");
-		}
-
 		_frmResolver.Init(_datManager);
 
-		_mapView.SetElevation(_mapData.defaultElevation);
-		_mapView.CenterOnHex(_mapData.defaultHex);
+		_hud.Init(_datManager);
+
+		const std::string startMap = "maps/kladwtwn.map";
+		if (!LoadMap(startMap))
+		{
+			throw std::runtime_error("Failed to load " + startMap);
+		}
+		_hud.SetActiveMap(startMap);
 	}
 
 	Engine::~Engine()
@@ -137,4 +136,18 @@ namespace Fallout
 			RenderFrame();
 		}
 	}
+
+	bool Engine::LoadMap(const std::string& mapPath)
+	{
+		std::vector<unsigned char> mapBuf;
+		if (!_datManager.ReadFile(mapPath, mapBuf) || !_mapReader.ReadFromBuffer(mapBuf, _mapData))
+		{
+			return false;
+		}
+
+		_mapView.SetElevation(_mapData.defaultElevation);
+		_mapView.CenterOnHex(_mapData.defaultHex);
+		return true;
+	}
+
 }

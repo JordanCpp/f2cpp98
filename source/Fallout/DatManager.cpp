@@ -215,3 +215,19 @@ bool DatManager::ReadFile(const std::string& virtualPath, std::vector<unsigned c
 
 	return false;
 }
+
+void DatManager::GetFilesByExtension(const std::string& ext, std::vector<std::string>& outFiles) const
+{
+	outFiles.clear();
+	std::string normExt = NormalizePath(ext);
+
+	for (FileMap::const_iterator it = _files.begin(); it != _files.end(); ++it)
+	{
+		const std::string& path = it->first;
+		if (path.size() >= normExt.size() &&
+			path.compare(path.size() - normExt.size(), normExt.size(), normExt) == 0)
+		{
+			outFiles.push_back(path);
+		}
+	}
+}

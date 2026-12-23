@@ -11,7 +11,8 @@ namespace Media
 		IsEventQuit,
 		IsEventMove,
 		IsEventMouseDown,
-		IsEventMouseUp
+		IsEventMouseUp,
+		IsEventMouseWheel
 	};
 
 	enum MouseButton
@@ -47,11 +48,17 @@ namespace Media
 		int PosY;
 	};
 
+	struct EventMouseWheel
+	{
+		int DeltaY;
+	};
+
 	struct Event
 	{
 		int              Type;
 		EventMove        Move;
 		EventMouseButton Mouse;
+		EventMouseWheel  Wheel;
 	};
 }
 
