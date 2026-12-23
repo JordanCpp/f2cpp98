@@ -5,16 +5,35 @@
 #include "LstReader.hpp"
 #include <stdexcept>
 #include <Media/Utils.hpp>
+#include <algorithm>
 
 using namespace Fallout;
 
-namespace
+const size_t MAP_HEADER_SIZE = 236;
+const size_t MAP_TILES_WIDTH = 100;
+const size_t MAP_TILES_HEIGHT = 100;
+const size_t MAP_TILES_COUNT = MAP_TILES_WIDTH * MAP_TILES_HEIGHT;
+
+struct MapObjectDepthCompare
 {
-	const size_t MAP_HEADER_SIZE = 236;
-	const size_t MAP_TILES_WIDTH = 100;
-	const size_t MAP_TILES_HEIGHT = 100;
-	const size_t MAP_TILES_COUNT = MAP_TILES_WIDTH * MAP_TILES_HEIGHT;
-}
+	bool operator()(const Fallout::MapObject& a, const Fallout::MapObject& b) const
+	{
+		if (a.hexPosition != b.hexPosition)
+		{
+			return a.hexPosition < b.hexPosition;
+		}
+
+		bool aFlat = (a.flags & 0x00000010) != 0;
+		bool bFlat = (b.flags & 0x00000010) != 0;
+
+		if (aFlat != bFlat)
+		{
+			return aFlat;
+		}
+
+		return a.offsetY < b.offsetY;
+	}
+};
 
 MapReader::MapReader(ProtoManager& protoManager) :
 	_protoManager(protoManager)
@@ -358,6 +377,8 @@ bool MapReader::ReadFromBuffer(const std::vector<unsigned char>& buffer, MapData
 				return false;
 			}
 		}
+
+		std::sort(outMap.levels[lvl].objects.begin(), outMap.levels[lvl].objects.end(), MapObjectDepthCompare());
 	}
 
 	return true;

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later Copyright (C) 2026-present Evgeny Zoshchuk (JordanCpp)
 
 #include <Fallout/MapView.hpp>
-#include <algorithm>
 
 using namespace Fallout;
 
@@ -11,25 +10,6 @@ const int TILE_WIDTH = 80;
 const int TILE_HEIGHT = 36;
 const int ROOF_OFFSET_Y = 96;
 const int CULL_MARGIN = 256;
-
-struct ObjectDepthSort
-{
-	bool operator()(const Fallout::MapObject* a, const Fallout::MapObject* b) const
-	{
-		if (a->hexPosition != b->hexPosition)
-		{
-			return a->hexPosition < b->hexPosition;
-		}
-
-		bool aFlat = (a->flags & 0x00000010) != 0;
-		bool bFlat = (b->flags & 0x00000010) != 0;
-		if (aFlat != bFlat)
-		{
-			return aFlat;
-		}
-		return a->offsetY < b->offsetY;
-	}
-};
 
 MapView::MapView(const Media::Vec2i& viewportSize, FrmIdResolver& frmResolver) :
 	_cameraPos(0, 0),
@@ -181,12 +161,8 @@ Media::Vec2i MapView::HexToWorld(int hexIndex)
 	return Media::Vec2i(base.x + dx, base.y + dy);
 }
 
-
 void MapView::DrawObjectsLayer(Media::Render& render, const MapLevel& level, const FrmIdResolver& frmResolver, SpriteManager& spriteManager) const
 {
-	std::vector<const MapObject*> sortedObjects;
-	sortedObjects.reserve(level.objects.size());
-
 	for (size_t i = 0; i < level.objects.size(); ++i)
 	{
 		const MapObject& obj = level.objects[i];
@@ -199,15 +175,6 @@ void MapView::DrawObjectsLayer(Media::Render& render, const MapLevel& level, con
 		{
 			continue;
 		}
-
-		sortedObjects.push_back(&obj);
-	}
-
-	std::sort(sortedObjects.begin(), sortedObjects.end(), ObjectDepthSort());
-
-	for (size_t i = 0; i < sortedObjects.size(); ++i)
-	{
-		const MapObject& obj = *sortedObjects[i];
 
 		std::string frmPath = frmResolver.ResolvePath(obj.fid);
 		if (frmPath.empty())
