@@ -124,46 +124,19 @@ bool MapReader::SkipMapScripts(const std::vector<unsigned char>& buf, size_t& of
 	return true;
 }
 
-
-bool MapReader::GetProtoSubType(const DatManager& datManager, unsigned int pid, unsigned int& outSubType)
+bool MapReader::GetProtoSubType(unsigned int pid, unsigned int& outSubType)
 {
-	unsigned int objType = (pid >> 24) & 0xFF;
-	unsigned int protoIndex = pid & 0xFFFFFF;
-
-	if (protoIndex == 0 || objType >= 6)
+	const ProtoInfo* proto = _protoManager.GetProto(pid);
+	if (!proto)
 	{
 		return false;
 	}
 
-	const char* folders[6] = { "items", "critters", "scenery", "walls", "tiles", "misc" };
-	const char* lstNames[6] = { "items.lst", "critters.lst", "scenery.lst", "walls.lst", "tiles.lst", "misc.lst" };
-
-	std::string lstPath = std::string("proto/") + folders[objType] + "/" + lstNames[objType];
-	std::vector<unsigned char> lstBuf;
-	if (!datManager.ReadFile(lstPath, lstBuf))
-	{
-		return false;
-	}
-
-	LstFile lst;
-	if (!LstReader::ReadFromBuffer(lstBuf, lst) || !lst.IsValidIndex(protoIndex - 1))
-	{
-		return false;
-	}
-
-	std::string proPath = std::string("proto/") + folders[objType] + "/" + lst.GetEntry(protoIndex - 1);
-	std::vector<unsigned char> proBuf;
-	if (!datManager.ReadFile(proPath, proBuf) || proBuf.size() < 36)
-	{
-		return false;
-	}
-
-	size_t subOffset = 32;
-	return Read32BE(proBuf, subOffset, outSubType);
+	outSubType = proto->subType;
+	return true;
 }
 
-
-bool MapReader::ReadObject(const std::vector<unsigned char>& buf, size_t& offset, const DatManager& datManager, MapObject& outObj)
+bool MapReader::ReadObject(const std::vector<unsigned char>& buf, size_t& offset, MapObject& outObj)
 {
 	if (offset + 88 > buf.size())
 	{
@@ -205,26 +178,34 @@ bool MapReader::ReadObject(const std::vector<unsigned char>& buf, size_t& offset
 	}
 	else if (objType == ObjTypeItem)
 	{
-		unsigned int subType = 0;
-		if (GetProtoSubType(datManager, outObj.pid, subType))
-		{
-			if (subType == 3) extraBytes = 8;
-			else if (subType == 4 || subType == 5 || subType == 6) extraBytes = 4;
-		}
-	}
-	else if (objType == ObjTypeScenery)
-	{
-		unsigned int subType = 0;
-		if (!GetProtoSubType(datManager, outObj.pid, subType))
+		const ProtoInfo* proto = _protoManager.GetProto(outObj.pid);
+		if (!proto)
 		{
 			return false;
 		}
 
-		if (subType == 0 || subType == 3 || subType == 4)
+		if (proto->subType == 3)
+		{
+			extraBytes = 8;
+		}
+		else if (proto->subType == 4 || proto->subType == 5 || proto->subType == 6)
 		{
 			extraBytes = 4;
 		}
-		else if (subType == 1 || subType == 2)
+	}
+	else if (objType == ObjTypeScenery)
+	{
+		const ProtoInfo* proto = _protoManager.GetProto(outObj.pid);
+		if (!proto)
+		{
+			return false;
+		}
+
+		if (proto->subType == 0 || proto->subType == 3 || proto->subType == 4)
+		{
+			extraBytes = 4;
+		}
+		else if (proto->subType == 1 || proto->subType == 2)
 		{
 			extraBytes = 8;
 		}
@@ -259,7 +240,7 @@ bool MapReader::ReadObject(const std::vector<unsigned char>& buf, size_t& offset
 			{
 				return false;
 			}
-			if (!ReadObject(buf, offset, datManager, outObj.inventory[i]))
+			if (!ReadObject(buf, offset, outObj.inventory[i]))
 			{
 				return false;
 			}
@@ -269,7 +250,7 @@ bool MapReader::ReadObject(const std::vector<unsigned char>& buf, size_t& offset
 	return true;
 }
 
-bool MapReader::ReadFromBuffer(const std::vector<unsigned char>& buffer, const DatManager& datManager, MapData& outMap)
+bool MapReader::ReadFromBuffer(const std::vector<unsigned char>& buffer, MapData& outMap)
 {
 	if (buffer.size() < MAP_HEADER_SIZE)
 	{
@@ -371,34 +352,12 @@ bool MapReader::ReadFromBuffer(const std::vector<unsigned char>& buffer, const D
 		outMap.levels[lvl].objects.resize(static_cast<size_t>(levelObjCount));
 		for (int i = 0; i < levelObjCount; ++i)
 		{
-			size_t objStart = offset;
-			if (!ReadObject(buffer, offset, datManager, outMap.levels[lvl].objects[i]) ||
+			if (!ReadObject(buffer, offset, outMap.levels[lvl].objects[i]) ||
 				outMap.levels[lvl].objects[i].pid == 0)
 			{
-				std::string msg = "Bad object at lvl=" + Media::intToString(lvl) +
-					" idx=" + Media::intToString(i) +
-					" startOffset=" + Media::intToString(static_cast<int>(objStart));
-
-				for (int k = i - 1; k >= 0; --k)
-				{
-					const MapObject& okObj = outMap.levels[lvl].objects[k];
-					if (okObj.pid > 0 && okObj.GetType() < 6)
-					{
-						unsigned int sub = 999;
-						GetProtoSubType(datManager, okObj.pid, sub);
-						msg += " | LAST_OK idx=" + Media::intToString(k) +
-							" type=" + Media::intToString(static_cast<int>(okObj.GetType())) +
-							" pid=" + Media::intToString(static_cast<int>(okObj.pid)) +
-							" subType=" + Media::intToString(static_cast<int>(sub)) +
-							" inv=" + Media::intToString(okObj.inventoryCount);
-						break;
-					}
-				}
-
-				throw std::runtime_error(msg);
+				return false;
 			}
 		}
-
 	}
 
 	return true;

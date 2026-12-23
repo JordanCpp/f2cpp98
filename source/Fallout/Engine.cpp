@@ -33,8 +33,10 @@ namespace Fallout
 			throw std::runtime_error("Failed to load art/tiles/tiles.lst");
 		}
 
+		_protoManager.Init();
+
 		std::vector<unsigned char> mapBuf;
-		if (!_datManager.ReadFile("maps/kladwtwn.map", mapBuf) || !_mapReader.ReadFromBuffer(mapBuf, _datManager, _mapData))
+		if (!_datManager.ReadFile("maps/kladwtwn.map", mapBuf) || !_mapReader.ReadFromBuffer(mapBuf, _mapData))
 		{
 			throw std::runtime_error("Failed to load maps/kladwtwn.map");
 		}

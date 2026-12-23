@@ -84,16 +84,15 @@ namespace Fallout
 	{
 	private:
 		ProtoManager& _protoManager;
-		 bool Read16BE(const std::vector<unsigned char>& buf, size_t& offset, unsigned short& outVal);
-		 bool Read32BE(const std::vector<unsigned char>& buf, size_t& offset, unsigned int& outVal);
-		 bool Read32SignedBE(const std::vector<unsigned char>& buf, size_t& offset, int& outVal);
-
-		 bool SkipMapScripts(const std::vector<unsigned char>& buf, size_t& offset);
-		 bool GetProtoSubType(const DatManager& datManager, unsigned int pid, unsigned int& outSubType);
-		 bool ReadObject(const std::vector<unsigned char>& buf, size_t& offset, const DatManager& datManager, MapObject& outObj);
+		bool Read16BE(const std::vector<unsigned char>& buf, size_t& offset, unsigned short& outVal);
+		bool Read32BE(const std::vector<unsigned char>& buf, size_t& offset, unsigned int& outVal);
+		bool Read32SignedBE(const std::vector<unsigned char>& buf, size_t& offset, int& outVal);
+		bool SkipMapScripts(const std::vector<unsigned char>& buf, size_t& offset);
+		bool GetProtoSubType(unsigned int pid, unsigned int& outSubType);
+		bool ReadObject(const std::vector<unsigned char>& buf, size_t& offset, MapObject& outObj);
 	public:
 		MapReader(ProtoManager& protoManager);
-		 bool ReadFromBuffer(const std::vector<unsigned char>& buffer, const DatManager& datManager, MapData& outMap);
+		bool ReadFromBuffer(const std::vector<unsigned char>& buffer, MapData& outMap);
 	};
 }
 
