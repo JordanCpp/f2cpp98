@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: GPL-3.0-or-later Copyright (C) 2026-present Evgeny Zoshchuk (JordanCpp)
+
+#ifndef MEDIA_WINDOW_HPP
+#define MEDIA_WINDOW_HPP
+
+#include <SDL.h>
+#include <string>
+#include <Media/Vec2i.hpp>
+
+namespace Media
+{
+	class Window
+	{
+	private:
+		SDL_Window* _window;
+	public:
+		SDL_Window* GetImpl();
+		Window(const Vec2i& size, const std::string& title);
+		~Window();
+	};
+}
+
+#endif
