@@ -4,6 +4,7 @@
 #define MEDIA_RENDER_HPP
 
 #include <Media/Window.hpp>
+#include <Media/Color.hpp>
 
 namespace Media
 {
@@ -21,6 +22,9 @@ namespace Media
 		void Present();
 		void Draw(Texture* texture, const Vec2i& dstPos, const Vec2i& dstSize, const Vec2i& srcPos, const Vec2i& srcSize);
 		void Draw(Texture* texture, const Vec2i& dstPos);
+		void Clear(const Color& color = Color());
+		void FillRect(const Vec2i& pos, const Vec2i& size, const Color& color);
+		void DrawRect(const Vec2i& pos, const Vec2i& size, const Color& color);
 	};
 }
 

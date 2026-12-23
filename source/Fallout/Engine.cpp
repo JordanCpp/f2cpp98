@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 #include <vector>
+#include <Media/Utils.hpp>
 #include <Fallout/Engine.hpp>
 
 namespace Fallout
@@ -10,7 +11,7 @@ namespace Fallout
 		_window(Media::Vec2i(1024, 768), "Fallout 2 Engine"),
 		_render(_window),
 		_spriteManager(_render, _datManager, _palette, _frmReader),
-		_mapView(Media::Vec2i(1024, 768), _frmResolver),
+		_mapView(_window.Size(), _frmResolver),
 		_protoManager(_datManager),
 		_mapReader(_protoManager)
 	{
@@ -65,19 +66,17 @@ namespace Fallout
 
 	void Engine::Update(unsigned int dtMs)
 	{
-		const Uint8* keys = SDL_GetKeyboardState(NULL);
-
 		static bool rWasDown = false;
-		bool rDown = (keys[SDL_SCANCODE_R] != 0);
+		bool rDown = _eventManager.IsKeyDown(Media::KeyR);
 		if (rDown && !rWasDown)
 		{
 			_mapView.SetShowRoofs(!_mapView.GetShowRoofs());
 		}
 		rWasDown = rDown;
 
-		if (keys[SDL_SCANCODE_1]) _mapView.SetElevation(0);
-		if (keys[SDL_SCANCODE_2]) _mapView.SetElevation(1);
-		if (keys[SDL_SCANCODE_3]) _mapView.SetElevation(2);
+		if (_eventManager.IsKeyDown(Media::Key1)) _mapView.SetElevation(0);
+		if (_eventManager.IsKeyDown(Media::Key2)) _mapView.SetElevation(1);
+		if (_eventManager.IsKeyDown(Media::Key3)) _mapView.SetElevation(2);
 
 		static unsigned int scrollAccum = 0;
 		const unsigned int scrollSpeed = 600;
@@ -85,49 +84,42 @@ namespace Fallout
 		int moveStep = static_cast<int>(scrollAccum / 1000);
 		scrollAccum %= 1000;
 
-		if (moveStep == 0)
+		if (moveStep > 0)
 		{
-			return;
-		}
+			if (_eventManager.IsKeyDown(Media::KeyLeft))  _mapView.MoveCamera(-moveStep, 0);
+			if (_eventManager.IsKeyDown(Media::KeyRight)) _mapView.MoveCamera(moveStep, 0);
+			if (_eventManager.IsKeyDown(Media::KeyUp))    _mapView.MoveCamera(0, -moveStep);
+			if (_eventManager.IsKeyDown(Media::KeyDown))  _mapView.MoveCamera(0, moveStep);
 
-		if (keys[SDL_SCANCODE_LEFT])  _mapView.MoveCamera(-moveStep, 0);
-		if (keys[SDL_SCANCODE_RIGHT]) _mapView.MoveCamera(moveStep, 0);
-		if (keys[SDL_SCANCODE_UP])    _mapView.MoveCamera(0, -moveStep);
-		if (keys[SDL_SCANCODE_DOWN])  _mapView.MoveCamera(0, moveStep);
+			if (_window.HasFocus())
+			{
+				Media::Vec2i mousePos = _eventManager.GetMousePos();
+				const Media::Vec2i& winSize = _window.Size();
+				const int edgeMargin = 10;
 
-		if (SDL_GetWindowFlags(_window.GetImpl()) & SDL_WINDOW_INPUT_FOCUS)
-		{
-			int mouseX = 0;
-			int mouseY = 0;
-			SDL_GetMouseState(&mouseX, &mouseY);
-			const int edgeMargin = 10;
-
-			if (mouseX <= edgeMargin)            _mapView.MoveCamera(-moveStep, 0);
-			if (mouseX >= 1024 - edgeMargin - 1) _mapView.MoveCamera(moveStep, 0);
-			if (mouseY <= edgeMargin)            _mapView.MoveCamera(0, -moveStep);
-			if (mouseY >= 768 - edgeMargin - 1)  _mapView.MoveCamera(0, moveStep);
+				if (mousePos.x <= edgeMargin)                   _mapView.MoveCamera(-moveStep, 0);
+				if (mousePos.x >= winSize.x - edgeMargin - 1)   _mapView.MoveCamera(moveStep, 0);
+				if (mousePos.y <= edgeMargin)                   _mapView.MoveCamera(0, -moveStep);
+				if (mousePos.y >= winSize.y - edgeMargin - 1)   _mapView.MoveCamera(0, moveStep);
+			}
 		}
 	}
 
-
 	void Engine::RenderFrame()
 	{
-		SDL_SetRenderDrawColor(_render.GetImpl(), 0, 0, 0, 255);
-		SDL_RenderClear(_render.GetImpl());
-
+		_render.Clear();
 		_mapView.Draw(_render, _mapData, _tilesLst, _spriteManager);
-
 		_render.Present();
 	}
 
 	void Engine::Run()
 	{
-		Uint32 lastTicks = SDL_GetTicks();
+		unsigned int lastTicks = Media::GetTicks();
 
 		while (_eventManager.IsRunning())
 		{
-			Uint32 currentTicks = SDL_GetTicks();
-			unsigned int dtMs = static_cast<unsigned int>(currentTicks - lastTicks);
+			unsigned int currentTicks = Media::GetTicks();
+			unsigned int dtMs = currentTicks - lastTicks;
 			lastTicks = currentTicks;
 
 			ProcessEvents();

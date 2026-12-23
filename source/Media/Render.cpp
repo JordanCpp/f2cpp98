@@ -48,4 +48,24 @@ namespace Media
 	{
 		Draw(texture, dstPos, texture->Size(), Vec2i(0, 0), texture->Size());
 	}
+
+	void Render::Clear(const Color& color)
+	{
+		SDL_SetRenderDrawColor(_render, color.r, color.g, color.b, color.a);
+		SDL_RenderClear(_render);
+	}
+
+	void Render::FillRect(const Vec2i& pos, const Vec2i& size, const Color& color)
+	{
+		SDL_Rect rect = { pos.x, pos.y, size.x, size.y };
+		SDL_SetRenderDrawColor(_render, color.r, color.g, color.b, color.a);
+		SDL_RenderFillRect(_render, &rect);
+	}
+
+	void Render::DrawRect(const Vec2i& pos, const Vec2i& size, const Color& color)
+	{
+		SDL_Rect rect = { pos.x, pos.y, size.x, size.y };
+		SDL_SetRenderDrawColor(_render, color.r, color.g, color.b, color.a);
+		SDL_RenderDrawRect(_render, &rect);
+	}
 }

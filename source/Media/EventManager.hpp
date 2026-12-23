@@ -4,6 +4,7 @@
 #define MEDIA_EVENT_MANAGER_HPP
 
 #include <Media/Event.hpp>
+#include <Media/Vec2i.hpp>
 
 namespace Media
 {
@@ -15,7 +16,10 @@ namespace Media
 		EventManager();
 		bool GetEvent(Event& dstEvent);
 		void StopEvent();
-		bool IsRunning();
+		bool IsRunning() const;
+
+		bool IsKeyDown(Key key) const;
+		Vec2i GetMousePos() const;
 	};
 }
 

@@ -11,7 +11,8 @@ namespace Media
 	}
 
 	Window::Window(const Vec2i& size, const std::string& title) :
-		_window(NULL)
+		_window(NULL),
+		_size(size)
 	{
 		if (SDL_Init(SDL_INIT_VIDEO) < 0)
 		{
@@ -36,5 +37,15 @@ namespace Media
 		}
 
 		SDL_Quit();
+	}
+
+	const Vec2i& Window::Size() const
+	{
+		return _size;
+	}
+
+	bool Window::HasFocus() const
+	{
+		return _window && ((SDL_GetWindowFlags(_window) & SDL_WINDOW_INPUT_FOCUS) != 0);
 	}
 }

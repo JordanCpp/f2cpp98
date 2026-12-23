@@ -8,6 +8,7 @@
 namespace Media
 {
 	std::string intToString(int value);
+	unsigned int GetTicks();
 }
 
 #endif

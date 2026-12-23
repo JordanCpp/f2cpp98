@@ -5,32 +5,53 @@
 
 namespace Media
 {
-	enum
+	enum EventType
 	{
-		IsEventQuit = 1,
-		IsEventMove
+		IsEventNone = 0,
+		IsEventQuit,
+		IsEventMove,
+		IsEventMouseDown,
+		IsEventMouseUp
 	};
 
-	class EventQuit
+	enum MouseButton
 	{
-	public:
-		int Type;
+		MouseButtonLeft = 1,
+		MouseButtonMiddle,
+		MouseButtonRight
 	};
 
-	class EventMove
+	enum Key
 	{
-	public:
-		int Type;
+		KeyLeft = 0,
+		KeyRight,
+		KeyUp,
+		KeyDown,
+		KeyR,
+		Key1,
+		Key2,
+		Key3,
+		KeyCount
+	};
+
+	struct EventMove
+	{
 		int PosX;
 		int PosY;
 	};
 
-	class Event
+	struct EventMouseButton
 	{
-	public:
-		int       Type;
-		EventQuit Quit;
-		EventMove Move;
+		int Button;
+		int PosX;
+		int PosY;
+	};
+
+	struct Event
+	{
+		int              Type;
+		EventMove        Move;
+		EventMouseButton Mouse;
 	};
 }
 

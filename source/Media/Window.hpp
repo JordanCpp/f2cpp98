@@ -12,11 +12,14 @@ namespace Media
 	class Window
 	{
 	private:
+		Vec2i       _size;
 		SDL_Window* _window;
 	public:
 		SDL_Window* GetImpl();
 		Window(const Vec2i& size, const std::string& title);
 		~Window();
+		const Vec2i& Size() const;
+		bool HasFocus() const;
 	};
 }
 
