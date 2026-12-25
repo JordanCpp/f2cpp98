@@ -7,37 +7,36 @@
 
 using namespace Fallout;
 
-namespace
+bool ReadDiskFile(const std::string& diskPath, std::vector<unsigned char>& outBuffer);
+
+bool ReadDiskFile(const std::string& diskPath, std::vector<unsigned char>& outBuffer)
 {
-	bool ReadDiskFile(const std::string& diskPath, std::vector<unsigned char>& outBuffer)
+	std::ifstream file(diskPath.c_str(), std::ios::in | std::ios::binary);
+	if (!file.is_open())
 	{
-		std::ifstream file(diskPath.c_str(), std::ios::in | std::ios::binary);
-		if (!file.is_open())
-		{
-			return false;
-		}
-
-		file.seekg(0, std::ios::end);
-		std::streamoff size = file.tellg();
-		if (size < 0)
-		{
-			return false;
-		}
-
-		file.seekg(0, std::ios::beg);
-		outBuffer.resize(static_cast<size_t>(size));
-
-		if (size > 0)
-		{
-			file.read(reinterpret_cast<char*>(&outBuffer[0]), size);
-			if (file.gcount() != size)
-			{
-				return false;
-			}
-		}
-
-		return true;
+		return false;
 	}
+
+	file.seekg(0, std::ios::end);
+	std::streamoff size = file.tellg();
+	if (size < 0)
+	{
+		return false;
+	}
+
+	file.seekg(0, std::ios::beg);
+	outBuffer.resize(static_cast<size_t>(size));
+
+	if (size > 0)
+	{
+		file.read(reinterpret_cast<char*>(&outBuffer[0]), size);
+		if (file.gcount() != size)
+		{
+			return false;
+		}
+	}
+
+	return true;
 }
 
 DatManager::DatManager()

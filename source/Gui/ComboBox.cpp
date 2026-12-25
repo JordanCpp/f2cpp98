@@ -5,10 +5,7 @@
 
 using namespace Gui;
 
-namespace
-{
-	const std::string EMPTY_ITEM;
-}
+const std::string EMPTY_ITEM;
 
 ComboBox::ComboBox(Media::TextManager& textManager, int x, int y, int width, int height, int itemHeight) :
 	Widget(x, y, width, height),

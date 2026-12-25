@@ -2,17 +2,16 @@
 
 #include <Media/Vec2i.hpp>
 
-namespace Media
-{
-	Vec2i::Vec2i() :
-		x(0),
-		y(0)
-	{
-	}
+using namespace Media;
 
-	Vec2i::Vec2i(int px, int py) :
-		x(px),
-		y(py)
-	{
-	}
+Vec2i::Vec2i() :
+	x(0),
+	y(0)
+{
+}
+
+Vec2i::Vec2i(int px, int py) :
+	x(px),
+	y(py)
+{
 }

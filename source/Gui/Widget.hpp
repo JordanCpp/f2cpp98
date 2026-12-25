@@ -45,8 +45,7 @@ namespace Gui
 
 		bool Contains(int px, int py) const
 		{
-			return (px >= _pos.x && px < _pos.x + _size.x &&
-				py >= _pos.y && py < _pos.y + _size.y);
+			return (px >= _pos.x && px < _pos.x + _size.x && py >= _pos.y && py < _pos.y + _size.y);
 		}
 	};
 }

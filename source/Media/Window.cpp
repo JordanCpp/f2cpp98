@@ -4,49 +4,48 @@
 #include <stdexcept>
 #include <Media/Window.hpp>
 
-namespace Media
+using namespace Media;
+
+SDL_Window* Window::GetImpl()
 {
-	SDL_Window* Window::GetImpl()
+	return _window;
+}
+
+Window::Window(const Vec2i& size, const std::string& title) :
+	_window(NULL),
+	_size(size)
+{
+	if (SDL_Init(SDL_INIT_VIDEO) < 0)
 	{
-		return _window;
+		throw std::runtime_error(SDL_GetError());
 	}
 
-	Window::Window(const Vec2i& size, const std::string& title) :
-		_window(NULL),
-		_size(size)
+	_window = SDL_CreateWindow(title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, size.x, size.y, SDL_WINDOW_SHOWN);
+	if (!_window)
 	{
-		if (SDL_Init(SDL_INIT_VIDEO) < 0)
-		{
-			throw std::runtime_error(SDL_GetError());
-		}
-
-		_window = SDL_CreateWindow(title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, size.x, size.y, SDL_WINDOW_SHOWN);
-		if (!_window)
-		{
-			throw std::runtime_error(SDL_GetError());
-		}
-
-		SDL_SetWindowTitle(_window, title.c_str());
+		throw std::runtime_error(SDL_GetError());
 	}
 
-	Window::~Window()
-	{
-		if (_window)
-		{
-			SDL_DestroyWindow(_window);
-			_window = NULL;
-		}
+	SDL_SetWindowTitle(_window, title.c_str());
+}
 
-		SDL_Quit();
+Window::~Window()
+{
+	if (_window)
+	{
+		SDL_DestroyWindow(_window);
+		_window = NULL;
 	}
 
-	const Vec2i& Window::Size() const
-	{
-		return _size;
-	}
+	SDL_Quit();
+}
 
-	bool Window::HasFocus() const
-	{
-		return _window && ((SDL_GetWindowFlags(_window) & SDL_WINDOW_INPUT_FOCUS) != 0);
-	}
+const Vec2i& Window::Size() const
+{
+	return _size;
+}
+
+bool Window::HasFocus() const
+{
+	return _window && ((SDL_GetWindowFlags(_window) & SDL_WINDOW_INPUT_FOCUS) != 0);
 }

@@ -2,21 +2,20 @@
 
 #include <Media/Color.hpp>
 
-namespace Media
-{
-	Color::Color() :
-		r(0),
-		g(0),
-		b(0),
-		a(255)
-	{
-	}
+using namespace Media;
 
-	Color::Color(unsigned char pr, unsigned char pg, unsigned char pb, unsigned char pa) :
-		r(pr),
-		g(pg),
-		b(pb),
-		a(pa)
-	{
-	}
+Color::Color() :
+	r(0),
+	g(0),
+	b(0),
+	a(255)
+{
+}
+
+Color::Color(unsigned char pr, unsigned char pg, unsigned char pb, unsigned char pa) :
+	r(pr),
+	g(pg),
+	b(pb),
+	a(pa)
+{
 }

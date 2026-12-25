@@ -5,56 +5,55 @@
 #include <Media/Utils.hpp>
 #include <Media/FontManager.hpp>
 
-namespace Media
+using namespace Media;
+
+FontManager::FontManager()
 {
-	FontManager::FontManager()
+	if (TTF_Init() < 0)
 	{
-		if (TTF_Init() < 0) 
+		throw std::runtime_error(TTF_GetError());
+	}
+}
+
+FontManager::~FontManager()
+{
+	ClearCache();
+}
+
+void FontManager::ClearCache()
+{
+	for (container::iterator i = _fonts.begin(); i != _fonts.end(); ++i)
+	{
+		if (i->second)
 		{
-			throw std::runtime_error(TTF_GetError());
+			TTF_CloseFont(i->second);
 		}
 	}
 
-	FontManager::~FontManager()
-	{
-		ClearCache();
-	}
+	_fonts.clear();
+}
 
-	void FontManager::ClearCache()
+TTF_Font* FontManager::GetFont(const std::string& path, int size)
+{
+	FontKey key;
+	key.path = path;
+	key.size = size;
+
+	container::iterator i = _fonts.find(key);
+
+	if (i == _fonts.end())
 	{
-		for (container::iterator i = _fonts.begin(); i != _fonts.end(); ++i)
+		TTF_Font* font = TTF_OpenFont(path.c_str(), size);
+
+		if (font)
 		{
-			if (i->second)
-			{
-				TTF_CloseFont(i->second);
-			}
+			_fonts.insert(std::make_pair(key, font));
+
+			return font;
 		}
 
-		_fonts.clear();
+		return NULL;
 	}
 
-	TTF_Font* FontManager::GetFont(const std::string& path, int size)
-	{
-		FontKey key;
-		key.path = path;
-		key.size = size;
-
-		container::iterator i = _fonts.find(key);
-
-		if (i == _fonts.end())
-		{
-			TTF_Font* font = TTF_OpenFont(path.c_str(), size);
-
-			if (font)
-			{
-				_fonts.insert(std::make_pair(key, font));
-
-				return font;
-			}
-
-			return NULL;
-		}
-
-		return i->second;
-	}
+	return i->second;
 }

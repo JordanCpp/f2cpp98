@@ -5,8 +5,8 @@
 
 #include <string>
 #include <vector>
-#include <Media/TextManager.hpp>
 #include <GUI/Widget.hpp>
+#include <Media/TextManager.hpp>
 
 namespace Gui
 {

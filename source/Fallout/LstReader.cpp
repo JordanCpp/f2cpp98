@@ -5,10 +5,7 @@
 
 using namespace Fallout;
 
-namespace
-{
-	const std::string EMPTY_STRING;
-}
+const std::string EMPTY_STRING;
 
 void LstFile::Clear()
 {

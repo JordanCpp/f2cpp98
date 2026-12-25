@@ -5,10 +5,7 @@
 
 using namespace Fallout;
 
-namespace
-{
-	const size_t FRM_HEADER_SIZE = 62;
-}
+const size_t FRM_HEADER_SIZE = 62;
 
 bool FrmReader::Read16BE(const std::vector<unsigned char>& buf, size_t& offset, unsigned short& outVal)
 {

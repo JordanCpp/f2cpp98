@@ -5,11 +5,8 @@
 
 using namespace Fallout;
 
-namespace
-{
-	const size_t PALETTE_COLORS_COUNT = 256;
-	const size_t PALETTE_RGB_BYTES = PALETTE_COLORS_COUNT * 3;
-}
+const size_t PALETTE_COLORS_COUNT = 256;
+const size_t PALETTE_RGB_BYTES = PALETTE_COLORS_COUNT * 3;
 
 Palette::Palette()
 {

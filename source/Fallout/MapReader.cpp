@@ -9,10 +9,10 @@
 
 using namespace Fallout;
 
-const size_t MAP_HEADER_SIZE = 236;
-const size_t MAP_TILES_WIDTH = 100;
+const size_t MAP_HEADER_SIZE  = 236;
+const size_t MAP_TILES_WIDTH  = 100;
 const size_t MAP_TILES_HEIGHT = 100;
-const size_t MAP_TILES_COUNT = MAP_TILES_WIDTH * MAP_TILES_HEIGHT;
+const size_t MAP_TILES_COUNT  = MAP_TILES_WIDTH * MAP_TILES_HEIGHT;
 
 struct MapObjectDepthCompare
 {
