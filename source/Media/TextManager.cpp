@@ -47,24 +47,37 @@ Texture* TextManager::GetText(const std::string& fontPath, int fontSize, const C
 		}
 
 		SDL_Color sdlColor = { color.r, color.g, color.b, color.a };
-		SDL_Surface* surface = TTF_RenderUTF8_Blended(font, text.c_str(), sdlColor);
-		if (!surface)
+		SDL_Surface* rawSurface = TTF_RenderUTF8_Blended(font, text.c_str(), sdlColor);
+		if (!rawSurface)
 		{
 			return NULL;
 		}
 
-		SDL_Texture* texture = SDL_CreateTextureFromSurface(_render.GetImpl(), surface);
-		SDL_FreeSurface(surface);
+		// Приводим к строгому формату RGBA8888 без лишнего выравнивания (pitch == w * 4)
+		SDL_Surface* rgbaSurface = SDL_ConvertSurfaceFormat(rawSurface, SDL_PIXELFORMAT_RGBA32, 0);
+		SDL_FreeSurface(rawSurface);
 
-		if (texture)
+		if (!rgbaSurface)
 		{
-			Texture* result = new Texture(texture);
-			_textures.insert(std::make_pair(key, result));
-
-			return result;
+			return NULL;
 		}
 
-		return NULL;
+		Texture* result = NULL;
+		try
+		{
+			Vec2i size(rgbaSurface->w, rgbaSurface->h);
+			unsigned char* pixels = static_cast<unsigned char*>(rgbaSurface->pixels);
+			result = new Texture(_render, size, 4, pixels);
+		}
+		catch (...)
+		{
+			SDL_FreeSurface(rgbaSurface);
+			throw;
+		}
+
+		SDL_FreeSurface(rgbaSurface);
+		_textures.insert(std::make_pair(key, result));
+		return result;
 	}
 
 	return i->second;

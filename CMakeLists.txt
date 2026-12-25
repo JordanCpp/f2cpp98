@@ -56,9 +56,17 @@ if (WIN32)
 endif()
 
 include_directories("source")
-file(GLOB SOURCES "source/Media/*.cpp" "source/Fallout/*.cpp" "source/Gui/*.cpp")
+
+include_directories("source/Media/RenderSDL")
+file(GLOB SOURCES "source/Media/*.cpp" "source/Media/RenderSDL/Media/*.cpp" "source/Fallout/*.cpp" "source/Gui/*.cpp")
 
 add_executable(main "main.cpp" ${SOURCES})
-target_link_libraries(main ${SDL2_LIBRARIES} ${SDL2_TTF_LIBRARIES} ${ZLIB_LIBRARIES})
+
+if(WIN32)
+    target_link_libraries(main ${SDL2_LIBRARIES} ${SDL2_TTF_LIBRARIES} ${ZLIB_LIBRARIES} opengl32)
+else()
+    target_link_libraries(main ${SDL2_LIBRARIES} ${SDL2_TTF_LIBRARIES} ${ZLIB_LIBRARIES} GL)
+endif()
+
 
 file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/data" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")
