@@ -15,6 +15,9 @@ ComboBox::ComboBox(Media::TextManager& textManager, int x, int y, int width, int
 	_maxVisibleItems(15),
 	_isExpanded(false),
 	_itemHeight(itemHeight),
+	_isDraggingScroll(false),
+	_dragStartY(0),
+	_dragStartOffset(0),
 	_fontPath(""),
 	_fontSize(0),
 	_onItemSelected(NULL),
@@ -33,6 +36,7 @@ void ComboBox::SetItems(const std::vector<std::string>& items)
 	_selectedIndex = 0;
 	_scrollOffset = 0;
 	_isExpanded = false;
+	_isDraggingScroll = false;
 }
 
 void ComboBox::ClearItems()
@@ -41,6 +45,7 @@ void ComboBox::ClearItems()
 	_selectedIndex = 0;
 	_scrollOffset = 0;
 	_isExpanded = false;
+	_isDraggingScroll = false;
 }
 
 void ComboBox::SetSelectedIndex(int index)
@@ -85,6 +90,32 @@ const std::string& ComboBox::GetSelectedItem() const
 	return EMPTY_ITEM;
 }
 
+void ComboBox::GetThumbMetrics(int listY, int listH, int& thumbY, int& thumbH) const
+{
+	int totalCount = static_cast<int>(_items.size());
+	int maxOffset = totalCount - _maxVisibleItems;
+
+	int trackY = listY + 2;
+	int trackH = listH - 4;
+
+	thumbH = (trackH * _maxVisibleItems) / totalCount;
+	if (thumbH < 16)
+	{
+		thumbH = 16;
+	}
+	if (thumbH > trackH)
+	{
+		thumbH = trackH;
+	}
+
+	int movableTrackH = trackH - thumbH;
+	thumbY = trackY;
+	if (maxOffset > 0 && movableTrackH > 0)
+	{
+		thumbY = trackY + (_scrollOffset * movableTrackH) / maxOffset;
+	}
+}
+
 void ComboBox::Render(Media::Render& render)
 {
 	if (!_visible || !_theme)
@@ -116,12 +147,15 @@ void ComboBox::Render(Media::Render& render)
 	}
 
 	int totalCount = static_cast<int>(_items.size());
-	int visibleCount = (totalCount < _maxVisibleItems) ? totalCount : _maxVisibleItems;
+	bool hasScrollbar = (totalCount > _maxVisibleItems);
+	int visibleCount = hasScrollbar ? _maxVisibleItems : totalCount;
 
 	int listX = _pos.x;
 	int listY = _pos.y + _size.y;
 	int listW = _size.x;
 	int listH = visibleCount * _itemHeight;
+	int sbWidth = hasScrollbar ? style.scrollbarWidth : 0;
+	int contentW = listW - sbWidth;
 
 	DrawBevelBox(render, Media::Vec2i(listX, listY), Media::Vec2i(listW, listH),
 		style.listBgColor, style.borderColor, style.lightBevel, style.darkBevel, style.useBevel, false);
@@ -141,7 +175,7 @@ void ComboBox::Render(Media::Render& render)
 		{
 			render.FillRect(
 				Media::Vec2i(listX + 2, itemY + 1),
-				Media::Vec2i(listW - 4, _itemHeight - 2),
+				Media::Vec2i(contentW - 4, _itemHeight - 2),
 				style.selectedBgColor
 			);
 		}
@@ -158,6 +192,23 @@ void ComboBox::Render(Media::Render& render)
 			}
 		}
 	}
+
+	if (hasScrollbar)
+	{
+		int sbX = listX + contentW;
+		render.FillRect(
+			Media::Vec2i(sbX, listY + 1),
+			Media::Vec2i(sbWidth - 1, listH - 2),
+			style.scrollbarBgColor
+		);
+
+		int thumbY = 0;
+		int thumbH = 0;
+		GetThumbMetrics(listY, listH, thumbY, thumbH);
+
+		DrawBevelBox(render, Media::Vec2i(sbX + 1, thumbY), Media::Vec2i(sbWidth - 3, thumbH),
+			style.scrollbarThumbColor, style.borderColor, style.lightBevel, style.darkBevel, style.useBevel, false);
+	}
 }
 
 bool ComboBox::HandleEvent(const Media::Event& event)
@@ -167,7 +218,41 @@ bool ComboBox::HandleEvent(const Media::Event& event)
 		return false;
 	}
 
-	if (event.Type == Media::IsEventMouseDown && event.Mouse.Button == Media::MouseButtonLeft)
+	int sbWidth = (_theme != NULL) ? _theme->GetComboBoxStyle().scrollbarWidth : 14;
+
+	if (event.Type == Media::IsEventMove && _isDraggingScroll && _isExpanded)
+	{
+		int totalCount = static_cast<int>(_items.size());
+		int maxOffset = totalCount - _maxVisibleItems;
+		if (maxOffset > 0)
+		{
+			int listY = _pos.y + _size.y;
+			int listH = _maxVisibleItems * _itemHeight;
+			int thumbY = 0;
+			int thumbH = 0;
+			GetThumbMetrics(listY, listH, thumbY, thumbH);
+
+			int movableTrackH = (listH - 4) - thumbH;
+			if (movableTrackH > 0)
+			{
+				int deltaY = event.Move.PosY - _dragStartY;
+				int newOffset = _dragStartOffset + (deltaY * maxOffset) / movableTrackH;
+				if (newOffset < 0) newOffset = 0;
+				if (newOffset > maxOffset) newOffset = maxOffset;
+				_scrollOffset = newOffset;
+			}
+		}
+		return true;
+	}
+	else if (event.Type == Media::IsEventMouseUp && event.Mouse.Button == Media::MouseButtonLeft)
+	{
+		if (_isDraggingScroll)
+		{
+			_isDraggingScroll = false;
+			return true;
+		}
+	}
+	else if (event.Type == Media::IsEventMouseDown && event.Mouse.Button == Media::MouseButtonLeft)
 	{
 		int mx = event.Mouse.PosX;
 		int my = event.Mouse.PosY;
@@ -175,19 +260,51 @@ bool ComboBox::HandleEvent(const Media::Event& event)
 		if (Contains(mx, my))
 		{
 			_isExpanded = !_isExpanded;
+			_isDraggingScroll = false;
 			return true;
 		}
 
 		if (_isExpanded && !_items.empty())
 		{
 			int totalCount = static_cast<int>(_items.size());
-			int visibleCount = (totalCount < _maxVisibleItems) ? totalCount : _maxVisibleItems;
+			bool hasScrollbar = (totalCount > _maxVisibleItems);
+			int visibleCount = hasScrollbar ? _maxVisibleItems : totalCount;
+
 			int listX = _pos.x;
 			int listY = _pos.y + _size.y;
+			int listW = _size.x;
 			int listH = visibleCount * _itemHeight;
 
-			if (mx >= listX && mx < listX + _size.x && my >= listY && my < listY + listH)
+			if (mx >= listX && mx < listX + listW && my >= listY && my < listY + listH)
 			{
+				int contentW = hasScrollbar ? (listW - sbWidth) : listW;
+
+				if (hasScrollbar && mx >= listX + contentW)
+				{
+					int thumbY = 0;
+					int thumbH = 0;
+					GetThumbMetrics(listY, listH, thumbY, thumbH);
+
+					if (my >= thumbY && my < thumbY + thumbH)
+					{
+						_isDraggingScroll = true;
+						_dragStartY = my;
+						_dragStartOffset = _scrollOffset;
+					}
+					else if (my < thumbY)
+					{
+						_scrollOffset -= _maxVisibleItems;
+						if (_scrollOffset < 0) _scrollOffset = 0;
+					}
+					else
+					{
+						int maxOffset = totalCount - _maxVisibleItems;
+						_scrollOffset += _maxVisibleItems;
+						if (_scrollOffset > maxOffset) _scrollOffset = maxOffset;
+					}
+					return true;
+				}
+
 				int clickedRow = (my - listY) / _itemHeight;
 				int newIndex = _scrollOffset + clickedRow;
 
@@ -206,6 +323,7 @@ bool ComboBox::HandleEvent(const Media::Event& event)
 			else
 			{
 				_isExpanded = false;
+				_isDraggingScroll = false;
 			}
 		}
 	}

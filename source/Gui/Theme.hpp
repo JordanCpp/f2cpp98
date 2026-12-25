@@ -54,6 +54,10 @@ namespace Gui
 		Media::Color    selectedTextColor;
 		int             paddingX;
 
+		int             scrollbarWidth;
+		Media::Color    scrollbarBgColor;
+		Media::Color    scrollbarThumbColor;
+
 		ComboBoxStyle();
 	};
 

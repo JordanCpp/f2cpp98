@@ -23,11 +23,17 @@ namespace Gui
 		bool                     _isExpanded;
 		int                      _itemHeight;
 
+		bool                     _isDraggingScroll;
+		int                      _dragStartY;
+		int                      _dragStartOffset;
+
 		std::string              _fontPath;
 		int                      _fontSize;
 
 		ComboBoxCallback         _onItemSelected;
 		void* _userData;
+
+		void GetThumbMetrics(int listY, int listH, int& thumbY, int& thumbH) const;
 
 	public:
 		ComboBox(Media::TextManager& textManager, int x, int y, int width, int height, int itemHeight);

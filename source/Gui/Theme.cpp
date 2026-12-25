@@ -36,7 +36,10 @@ ComboBoxStyle::ComboBoxStyle() :
 	useBevel(false),
 	textColor(230, 230, 230, 255),
 	selectedTextColor(255, 255, 255, 255),
-	paddingX(6)
+	paddingX(6),
+	scrollbarWidth(14),
+	scrollbarBgColor(30, 30, 30, 255),
+	scrollbarThumbColor(100, 100, 100, 255)
 {
 }
 
