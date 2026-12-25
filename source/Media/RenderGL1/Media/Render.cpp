@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later Copyright (C) 2026-present Evgeny Zoshchuk (JordanCpp)
 
 #include <SDL.h>
-#include <SDL_opengl.h>
 #include <stdexcept>
+#include <SDL_opengl.h>
 #include <Media/Render.hpp>
 #include <Media/Texture.hpp>
 

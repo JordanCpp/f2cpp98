@@ -42,44 +42,39 @@ The primary goal of this project is to provide a clean, readable, and easily mod
 
 ---
 
-## Project Structure
-
-```text
-source/
-├── Media/                  # Isolated platform layer (SDL2 / SDL2_ttf)
-│   ├── Color.hpp/.cpp
-│   ├── Event.hpp
-│   ├── EventManager.hpp/.cpp
-│   ├── FontManager.hpp/.cpp
-│   ├── Render.hpp/.cpp
-│   ├── TextManager.hpp/.cpp
-│   ├── Texture.hpp/.cpp
-│   ├── Vec2i.hpp/.cpp
-│   └── Window.hpp/.cpp
-│
-└── Fallout/                # Game engine logic and Fallout 2 format parsers
-    ├── DatReader.hpp/.cpp
-    ├── DatManager.hpp/.cpp
-    ├── PalReader.hpp/.cpp
-    ├── FrmReader.hpp/.cpp
-    ├── FrmIdResolver.hpp/.cpp
-    ├── SpriteManager.hpp/.cpp
-    ├── LstReader.hpp/.cpp
-    ├── ProtoManager.hpp/.cpp
-    ├── MapReader.hpp/.cpp
-    ├── MapView.hpp/.cpp
-    └── Engine.hpp/.cpp
-```
-
----
-
 ## Building & Running
 
 ### Dependencies
 * Any **C++98**-compliant compiler (GCC, Clang, MSVC)
+* **CMake** (3.10 or later)
 * **SDL2**
 * **SDL2_ttf**
 * **zlib** (for decompressing packed entries inside `.DAT` archives)
+* **OpenGL 1.2** *(optional, only required when building with `RenderGL1`)*
+
+### Building with CMake
+
+The engine supports three interchangeable rendering backends selected at configure time via `-DRENDER_BACKEND=<Backend>`:
+
+| Backend | Description | Extra Dependencies |
+| :--- | :--- | :--- |
+| `RenderSDL` *(default)* | Hardware-accelerated 2D rendering via `SDL_Renderer` | None |
+| `RenderGL1` | Legacy fixed-function **OpenGL 1.2** pipeline (`glBegin`/`glEnd`) | OpenGL (`opengl32` / `libGL`) |
+| `RenderSoft` | Pure CPU software rasterizer writing directly to the window surface | None |
+
+```bash
+# Default build (SDL2 Renderer)
+cmake -B build
+cmake --build build
+
+# OpenGL 1.2 backend
+cmake -B build -DRENDER_BACKEND=RenderGL1
+cmake --build build
+
+# Pure Software backend
+cmake -B build -DRENDER_BACKEND=RenderSoft
+cmake --build build
+```
 
 ### Running
 To run the engine, you need the original **Fallout 2** data files. Place the following in the working directory next to the executable:

@@ -1,15 +1,57 @@
 // SPDX-License-Identifier: GPL-3.0-or-later Copyright (C) 2026-present Evgeny Zoshchuk (JordanCpp)
 
+#include <algorithm>
+#include <vector>
 #include <Fallout/MapView.hpp>
 
 using namespace Fallout;
 
-const int MAP_WIDTH = 100;
-const int MAP_HEIGHT = 100;
-const int TILE_WIDTH = 80;
-const int TILE_HEIGHT = 36;
-const int ROOF_OFFSET_Y = 96;
-const int CULL_MARGIN = 256;
+namespace
+{
+	const int MAP_WIDTH = 100;
+	const int MAP_HEIGHT = 100;
+	const int TILE_WIDTH = 80;
+	const int TILE_HEIGHT = 36;
+	const int ROOF_OFFSET_Y = 96;
+	const int TILE_CULL_PADDING = 3;
+	const int OBJ_CULL_MARGIN = 512;
+
+	int ClampInt(int value, int minVal, int maxVal)
+	{
+		if (value < minVal) return minVal;
+		if (value > maxVal) return maxVal;
+		return value;
+	}
+
+	int GetObjectDrawPriority(const MapObject& obj)
+	{
+		if ((obj.flags & 0x00000010) != 0) // Flat flag
+		{
+			return 0;
+		}
+		if (obj.GetType() == ObjTypeItem)
+		{
+			return 1;
+		}
+		return 2;
+	}
+
+	struct VisibleObject
+	{
+		const MapObject* obj;
+		int hexPos;
+		int priority;
+
+		bool operator<(const VisibleObject& other) const
+		{
+			if (hexPos != other.hexPos)
+			{
+				return hexPos < other.hexPos;
+			}
+			return priority < other.priority;
+		}
+	};
+}
 
 MapView::MapView(const Media::Vec2i& viewportSize, FrmIdResolver& frmResolver) :
 	_cameraPos(0, 0),
@@ -61,6 +103,13 @@ Media::Vec2i MapView::TileToWorld(int tileX, int tileY)
 	return Media::Vec2i(wx, wy);
 }
 
+Media::Vec2i MapView::WorldToTile(int worldX, int worldY)
+{
+	int tx = (32 * worldY - 24 * worldX) / 1536;
+	int ty = (12 * worldX + 48 * worldY) / 1536;
+	return Media::Vec2i(tx, ty);
+}
+
 void MapView::CenterOnHex(int hexIndex)
 {
 	if (hexIndex < 0 || hexIndex >= 40000)
@@ -88,9 +137,29 @@ void MapView::DrawTileLayer(Media::Render& render, const MapLevel& level, const 
 {
 	const int offsetY = isRoof ? -ROOF_OFFSET_Y : 0;
 
-	for (int ty = 0; ty < MAP_HEIGHT; ++ty)
+	int worldLeft = _cameraPos.x;
+	int worldRight = _cameraPos.x + _viewportSize.x;
+	int worldTop = _cameraPos.y - offsetY;
+	int worldBottom = _cameraPos.y + _viewportSize.y - offsetY;
+
+	Media::Vec2i c0 = WorldToTile(worldLeft, worldTop);
+	Media::Vec2i c1 = WorldToTile(worldRight, worldTop);
+	Media::Vec2i c2 = WorldToTile(worldLeft, worldBottom);
+	Media::Vec2i c3 = WorldToTile(worldRight, worldBottom);
+
+	int minTx = std::min(std::min(c0.x, c1.x), std::min(c2.x, c3.x)) - TILE_CULL_PADDING;
+	int maxTx = std::max(std::max(c0.x, c1.x), std::max(c2.x, c3.x)) + TILE_CULL_PADDING;
+	int minTy = std::min(std::min(c0.y, c1.y), std::min(c2.y, c3.y)) - TILE_CULL_PADDING;
+	int maxTy = std::max(std::max(c0.y, c1.y), std::max(c2.y, c3.y)) + TILE_CULL_PADDING;
+
+	minTx = ClampInt(minTx, 0, MAP_WIDTH - 1);
+	maxTx = ClampInt(maxTx, 0, MAP_WIDTH - 1);
+	minTy = ClampInt(minTy, 0, MAP_HEIGHT - 1);
+	maxTy = ClampInt(maxTy, 0, MAP_HEIGHT - 1);
+
+	for (int ty = minTy; ty <= maxTy; ++ty)
 	{
-		for (int tx = 0; tx < MAP_WIDTH; ++tx)
+		for (int tx = minTx; tx <= maxTx; ++tx)
 		{
 			size_t idx = static_cast<size_t>(ty * MAP_WIDTH + tx);
 			unsigned short tileId = isRoof ? level.tiles[idx].roofId : level.tiles[idx].floorId;
@@ -103,12 +172,6 @@ void MapView::DrawTileLayer(Media::Render& render, const MapLevel& level, const 
 			Media::Vec2i worldPos = TileToWorld(tx, ty);
 			int baseX = worldPos.x - _cameraPos.x;
 			int baseY = worldPos.y - _cameraPos.y + offsetY;
-
-			if (baseX + CULL_MARGIN < 0 || baseX - CULL_MARGIN > _viewportSize.x ||
-				baseY + CULL_MARGIN < 0 || baseY - CULL_MARGIN > _viewportSize.y)
-			{
-				continue;
-			}
 
 			const Sprite* sprite = spriteManager.GetSprite("art/tiles/" + tilesLst.GetEntry(tileId));
 			if (!sprite)
@@ -163,11 +226,14 @@ Media::Vec2i MapView::HexToWorld(int hexIndex)
 
 void MapView::DrawObjectsLayer(Media::Render& render, const MapLevel& level, const FrmIdResolver& frmResolver, SpriteManager& spriteManager) const
 {
+	std::vector<VisibleObject> visibleObjects;
+	visibleObjects.reserve(256);
+
 	for (size_t i = 0; i < level.objects.size(); ++i)
 	{
 		const MapObject& obj = level.objects[i];
 
-		if (obj.hexPosition < 0 || (obj.flags & 0x00000001) != 0)
+		if (obj.hexPosition < 0 || obj.hexPosition >= 40000 || (obj.flags & 0x00000001) != 0)
 		{
 			continue;
 		}
@@ -175,6 +241,29 @@ void MapView::DrawObjectsLayer(Media::Render& render, const MapLevel& level, con
 		{
 			continue;
 		}
+
+		Media::Vec2i hexWorld = HexToWorld(obj.hexPosition);
+		int approxX = hexWorld.x - _cameraPos.x;
+		int approxY = hexWorld.y - _cameraPos.y;
+
+		if (approxX + OBJ_CULL_MARGIN < 0 || approxX - OBJ_CULL_MARGIN > _viewportSize.x ||
+			approxY + OBJ_CULL_MARGIN < 0 || approxY - OBJ_CULL_MARGIN > _viewportSize.y)
+		{
+			continue;
+		}
+
+		VisibleObject vo;
+		vo.obj = &obj;
+		vo.hexPos = obj.hexPosition;
+		vo.priority = GetObjectDrawPriority(obj);
+		visibleObjects.push_back(vo);
+	}
+
+	std::sort(visibleObjects.begin(), visibleObjects.end());
+
+	for (size_t i = 0; i < visibleObjects.size(); ++i)
+	{
+		const MapObject& obj = *visibleObjects[i].obj;
 
 		std::string frmPath = frmResolver.ResolvePath(obj.fid);
 		if (frmPath.empty())
@@ -242,14 +331,7 @@ void MapView::Draw(Media::Render& render, const MapData& map, const LstFile& til
 	}
 
 	DrawTileLayer(render, level, tilesLst, spriteManager, false);
-
-	DrawTileLayer(render, level, tilesLst, spriteManager, false);
 	DrawObjectsLayer(render, level, _frmResolver, spriteManager);
-
-	if (_showRoofs)
-	{
-		DrawTileLayer(render, level, tilesLst, spriteManager, true);
-	}
 
 	if (_showRoofs)
 	{

@@ -57,16 +57,38 @@ endif()
 
 include_directories("source")
 
-include_directories("source/Media/RenderSDL")
-file(GLOB SOURCES "source/Media/*.cpp" "source/Media/RenderSDL/Media/*.cpp" "source/Fallout/*.cpp" "source/Gui/*.cpp")
+set(RENDER_BACKEND "RenderSDL" CACHE STRING "Select rendering backend (RenderSDL, RenderGL1, RenderSoft)")
+set_property(CACHE RENDER_BACKEND PROPERTY STRINGS "RenderSDL" "RenderGL1" "RenderSoft")
+
+if(NOT RENDER_BACKEND MATCHES "^(RenderSDL|RenderGL1|RenderSoft)$")
+    message(FATAL_ERROR "Invalid RENDER_BACKEND='${RENDER_BACKEND}'. Allowed values: RenderSDL, RenderGL1, RenderSoft")
+endif()
+
+message(STATUS "Selected render backend: ${RENDER_BACKEND}")
+
+include_directories("source" "source/Media/${RENDER_BACKEND}")
+
+file(GLOB SOURCES
+    "source/Media/*.cpp"
+    "source/Media/${RENDER_BACKEND}/Media/*.cpp"
+    "source/Fallout/*.cpp"
+    "source/Gui/*.cpp"
+)
 
 add_executable(main "main.cpp" ${SOURCES})
 
-if(WIN32)
-    target_link_libraries(main ${SDL2_LIBRARIES} ${SDL2_TTF_LIBRARIES} ${ZLIB_LIBRARIES} opengl32)
-else()
-    target_link_libraries(main ${SDL2_LIBRARIES} ${SDL2_TTF_LIBRARIES} ${ZLIB_LIBRARIES} GL)
-endif()
+target_link_libraries(main
+    ${SDL2_LIBRARIES}
+    ${SDL2_TTF_LIBRARIES}
+    ${ZLIB_LIBRARIES}
+)
 
+if(RENDER_BACKEND STREQUAL "RenderGL1")
+    if(WIN32)
+        target_link_libraries(main opengl32)
+    else()
+        target_link_libraries(main GL)
+    endif()
+endif()
 
 file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/data" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")
