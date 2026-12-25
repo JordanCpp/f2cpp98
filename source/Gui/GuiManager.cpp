@@ -5,13 +5,29 @@
 
 using namespace Gui;
 
-GuiManager::GuiManager()
+GuiManager::GuiManager() :
+	_activeTheme(&_defaultTheme)
 {
 }
 
 GuiManager::~GuiManager()
 {
 	Clear();
+}
+
+void GuiManager::SetTheme(const Theme* theme)
+{
+	_activeTheme = (theme != NULL) ? theme : &_defaultTheme;
+
+	for (size_t i = 0; i < _widgets.size(); ++i)
+	{
+		_widgets[i]->SetTheme(_activeTheme);
+	}
+}
+
+const Theme* GuiManager::GetTheme() const
+{
+	return _activeTheme;
 }
 
 void GuiManager::Clear()
@@ -23,6 +39,10 @@ void GuiManager::AddWidget(Widget* widget)
 {
 	if (widget)
 	{
+		if (widget->GetTheme() == NULL)
+		{
+			widget->SetTheme(_activeTheme);
+		}
 		_widgets.push_back(widget);
 	}
 }

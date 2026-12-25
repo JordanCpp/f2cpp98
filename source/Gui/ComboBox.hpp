@@ -25,9 +25,6 @@ namespace Gui
 
 		std::string              _fontPath;
 		int                      _fontSize;
-		Media::Color             _textColor;
-		Media::Color             _borderColor;
-		Media::Color             _selectedColor;
 
 		ComboBoxCallback         _onItemSelected;
 		void* _userData;
@@ -44,9 +41,11 @@ namespace Gui
 		void SetSelectedIndex(int index);
 		void SetMaxVisibleItems(int count);
 		void SetCallback(ComboBoxCallback callback, void* userData = NULL);
+		void SetFont(const std::string& fontPath, int fontSize);
 
 		int GetSelectedIndex() const;
 		const std::string& GetSelectedItem() const;
+		const std::vector<std::string>& GetItems() const { return _items; }
 	};
 }
 

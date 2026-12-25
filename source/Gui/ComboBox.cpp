@@ -15,15 +15,11 @@ ComboBox::ComboBox(Media::TextManager& textManager, int x, int y, int width, int
 	_maxVisibleItems(15),
 	_isExpanded(false),
 	_itemHeight(itemHeight),
-	_fontPath("data/fonts/Fallout-Classic-Dialog-Regular.ttf"),
-	_fontSize(14),
-	_textColor(230, 230, 230, 255),
-	_borderColor(120, 120, 120, 255),
-	_selectedColor(70, 110, 170, 255),
+	_fontPath(""),
+	_fontSize(0),
 	_onItemSelected(NULL),
 	_userData(NULL)
 {
-	_backgroundColor = Media::Color(50, 50, 50, 255);
 }
 
 void ComboBox::AddItem(const std::string& item)
@@ -69,6 +65,12 @@ void ComboBox::SetCallback(ComboBoxCallback callback, void* userData)
 	_userData = userData;
 }
 
+void ComboBox::SetFont(const std::string& fontPath, int fontSize)
+{
+	_fontPath = fontPath;
+	_fontSize = fontSize;
+}
+
 int ComboBox::GetSelectedIndex() const
 {
 	return _selectedIndex;
@@ -85,21 +87,25 @@ const std::string& ComboBox::GetSelectedItem() const
 
 void ComboBox::Render(Media::Render& render)
 {
-	if (!_visible)
+	if (!_visible || !_theme)
 	{
 		return;
 	}
 
-	render.FillRect(_pos, _size, _backgroundColor);
-	render.DrawRect(_pos, _size, _borderColor);
+	const ComboBoxStyle& style = _theme->GetComboBoxStyle();
+	const std::string& font = _fontPath.empty() ? style.fontPath : _fontPath;
+	int fontSize = (_fontSize > 0) ? _fontSize : style.fontSize;
+
+	DrawBevelBox(render, _pos, _size, style.bgColor, style.borderColor,
+		style.lightBevel, style.darkBevel, style.useBevel, true);
 
 	const std::string& selectedText = GetSelectedItem();
 	if (!selectedText.empty())
 	{
-		Media::Texture* tex = _textManager.GetText(_fontPath, _fontSize, _textColor, selectedText);
+		Media::Texture* tex = _textManager.GetText(font, fontSize, style.textColor, selectedText);
 		if (tex)
 		{
-			Media::Vec2i textPos(_pos.x + 6, _pos.y + (_size.y - tex->Size().y) / 2);
+			Media::Vec2i textPos(_pos.x + style.paddingX, _pos.y + (_size.y - tex->Size().y) / 2);
 			render.Draw(tex, textPos);
 		}
 	}
@@ -117,8 +123,8 @@ void ComboBox::Render(Media::Render& render)
 	int listW = _size.x;
 	int listH = visibleCount * _itemHeight;
 
-	render.FillRect(Media::Vec2i(listX, listY), Media::Vec2i(listW, listH), Media::Color(40, 40, 40, 255));
-	render.DrawRect(Media::Vec2i(listX, listY), Media::Vec2i(listW, listH), _borderColor);
+	DrawBevelBox(render, Media::Vec2i(listX, listY), Media::Vec2i(listW, listH),
+		style.listBgColor, style.borderColor, style.lightBevel, style.darkBevel, style.useBevel, false);
 
 	for (int i = 0; i < visibleCount; ++i)
 	{
@@ -129,22 +135,25 @@ void ComboBox::Render(Media::Render& render)
 		}
 
 		int itemY = listY + i * _itemHeight;
-		Media::Vec2i itemPos(listX, itemY);
-		Media::Vec2i itemSize(listW, _itemHeight);
+		bool isSelected = (itemIdx == _selectedIndex);
 
-		if (itemIdx == _selectedIndex)
+		if (isSelected)
 		{
-			render.FillRect(itemPos, itemSize, _selectedColor);
+			render.FillRect(
+				Media::Vec2i(listX + 2, itemY + 1),
+				Media::Vec2i(listW - 4, _itemHeight - 2),
+				style.selectedBgColor
+			);
 		}
-		render.DrawRect(itemPos, itemSize, Media::Color(70, 70, 70, 255));
 
 		const std::string& text = _items[static_cast<size_t>(itemIdx)];
 		if (!text.empty())
 		{
-			Media::Texture* tex = _textManager.GetText(_fontPath, _fontSize, _textColor, text);
+			const Media::Color& rowColor = isSelected ? style.selectedTextColor : style.textColor;
+			Media::Texture* tex = _textManager.GetText(font, fontSize, rowColor, text);
 			if (tex)
 			{
-				Media::Vec2i textPos(listX + 6, itemY + (_itemHeight - tex->Size().y) / 2);
+				Media::Vec2i textPos(listX + style.paddingX, itemY + (_itemHeight - tex->Size().y) / 2);
 				render.Draw(tex, textPos);
 			}
 		}

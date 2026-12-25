@@ -5,6 +5,7 @@
 
 #include <vector>
 #include <GUI/Widget.hpp>
+#include <GUI/Theme.hpp>
 
 namespace Gui
 {
@@ -12,12 +13,18 @@ namespace Gui
 	{
 	private:
 		std::vector<Widget*> _widgets;
+		Theme                _defaultTheme;
+		const Theme* _activeTheme;
 
 		GuiManager(const GuiManager&);
 		GuiManager& operator=(const GuiManager&);
+
 	public:
 		GuiManager();
 		~GuiManager();
+
+		void SetTheme(const Theme* theme);
+		const Theme* GetTheme() const;
 
 		void Clear();
 		void AddWidget(Widget* widget);

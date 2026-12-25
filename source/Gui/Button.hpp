@@ -18,10 +18,6 @@ namespace Gui
 		std::string         _text;
 		std::string         _fontPath;
 		int                 _fontSize;
-		Media::Color        _textColor;
-		Media::Color        _borderColor;
-		Media::Color        _hoverColor;
-		Media::Color        _pressedColor;
 		bool                _hovered;
 		bool                _pressed;
 		ButtonCallback      _onClick;
@@ -35,12 +31,11 @@ namespace Gui
 
 		void SetCallback(ButtonCallback callback, void* userData = NULL);
 		void SetText(const std::string& text);
-		void SetTextColor(const Media::Color& color);
-		void SetBackgroundColor(const Media::Color& color);
-		void SetHoverColor(const Media::Color& color);
-		void SetPressedColor(const Media::Color& color);
-		void SetBorderColor(const Media::Color& color);
 		void SetFont(const std::string& fontPath, int fontSize);
+
+		const std::string& GetText() const { return _text; }
+		bool IsHovered() const { return _hovered; }
+		bool IsPressed() const { return _pressed; }
 	};
 }
 

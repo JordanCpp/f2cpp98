@@ -13,6 +13,7 @@
 #include <Fallout/MapView.hpp>
 #include <Fallout/ProtoManager.hpp>
 #include <Fallout/GameHud.hpp>
+#include <Fallout/FalloutTheme.hpp>
 
 namespace Fallout
 {
@@ -35,6 +36,7 @@ namespace Fallout
 
 		Media::FontManager  _fontManager;
 		Media::TextManager  _textManager;
+		FalloutTheme        _theme;
 		GameHud             _hud;
 
 		Engine(const Engine&);

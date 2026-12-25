@@ -6,15 +6,18 @@
 
 using namespace Fallout;
 
-GameHud::GameHud(Engine& engine, Media::TextManager& textManager, MapView& mapView) :
+GameHud::GameHud(Engine& engine, Media::TextManager& textManager, Gui::Theme& theme, MapView& mapView) :
 	_engine(engine),
 	_mapView(mapView),
+	_gui(),
 	_roofBtn(textManager, 20, 20, 120, 32, "Roofs: ON"),
 	_elev0Btn(textManager, 150, 20, 60, 32, "Lvl 0"),
 	_elev1Btn(textManager, 220, 20, 60, 32, "Lvl 1"),
 	_elev2Btn(textManager, 290, 20, 60, 32, "Lvl 2"),
 	_mapCombo(textManager, 360, 20, 240, 32, 24)
 {
+	_gui.SetTheme(&theme);
+
 	_roofBtn.SetCallback(&GameHud::OnToggleRoofs, this);
 	_elev0Btn.SetCallback(&GameHud::OnSetElev0, this);
 	_elev1Btn.SetCallback(&GameHud::OnSetElev1, this);
@@ -41,21 +44,16 @@ void GameHud::Init(const DatManager& datManager)
 
 void GameHud::SetActiveMap(const std::string& mapPath)
 {
-	std::vector<std::string> maps;
-
-	for (int i = 0; ; ++i)
+	const std::vector<std::string>& items = _mapCombo.GetItems();
+	for (size_t i = 0; i < items.size(); ++i)
 	{
-		_mapCombo.SetSelectedIndex(i);
-		if (_mapCombo.GetSelectedIndex() != i)
+		if (items[i] == mapPath)
 		{
-			_mapCombo.SetSelectedIndex(0);
-			break;
-		}
-		if (_mapCombo.GetSelectedItem() == mapPath)
-		{
-			break;
+			_mapCombo.SetSelectedIndex(static_cast<int>(i));
+			return;
 		}
 	}
+	_mapCombo.SetSelectedIndex(0);
 }
 
 void GameHud::OnToggleRoofs(void* userData)

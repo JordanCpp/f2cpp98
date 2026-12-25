@@ -15,7 +15,7 @@ Engine::Engine() :
 	_protoManager(_datManager),
 	_mapReader(_protoManager),
 	_textManager(_render, _fontManager),
-	_hud(*this, _textManager, _mapView)
+	_hud(*this, _textManager, _theme, _mapView)
 {
 	if (!_datManager.AddArchive("master.dat"))
 	{
@@ -46,6 +46,7 @@ Engine::Engine() :
 	{
 		throw std::runtime_error("Failed to load " + startMap);
 	}
+
 	_hud.SetActiveMap(startMap);
 }
 

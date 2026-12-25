@@ -38,7 +38,7 @@ namespace Fallout
 		static void OnSetElev2(void* userData);
 		static void OnMapSelected(int selectedIndex, void* userData);
 	public:
-		GameHud(Engine& engine, Media::TextManager& textManager, MapView& mapView);
+		GameHud(Engine& engine, Media::TextManager& textManager, Gui::Theme& theme, MapView& mapView);
 		~GameHud();
 		void Init(const DatManager& datManager);
 		void SetActiveMap(const std::string& mapPath);
