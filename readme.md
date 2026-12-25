@@ -2,7 +2,10 @@
 
 A clean-room reimplementation of the **Fallout 2** game engine, written from scratch in classic **C++98** using **SDL2**.
 
-![Klamath Town Map Rendering](screenshots/klamath.jpg)
+<p align="center">
+  <img src="screenshots/klamath.jpg" width="49%" alt="Klamath Town Map Rendering" />
+  <img src="screenshots/klamath1.jpg" width="49%" alt="Klamath Town Map Rendering 2" />
+</p>
 
 ## About the Project
 
