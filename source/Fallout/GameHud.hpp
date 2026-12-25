@@ -40,7 +40,7 @@ namespace Fallout
 	public:
 		GameHud(Engine& engine, Media::TextManager& textManager, MapView& mapView);
 		~GameHud();
-		void GameHud::Init(const DatManager& datManager);
+		void Init(const DatManager& datManager);
 		void SetActiveMap(const std::string& mapPath);
 		bool HandleEvent(const Media::Event& event);
 		void Update(unsigned int dtMs);
