@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later Copyright (C) 2026-present Evgeny Zoshchuk (JordanCpp)
 
 #include <cctype>
+#include <limits>
 #include <zlib.h>
 #include <Fallout/DatManager.hpp>
 
@@ -169,19 +170,33 @@ bool DatManager::ReadFile(const std::string& virtualPath, std::vector<unsigned c
 		return false;
 	}
 
-	file->seekg(static_cast<std::streamoff>(entry.offset), std::ios::beg);
+	const std::streamoff streamOffset = static_cast<std::streamoff>(entry.offset);
+	if (streamOffset < 0)
+	{
+		return false;
+	}
+
+	file->seekg(streamOffset, std::ios::beg);
 	if (!file->good())
 	{
 		return false;
 	}
 
+	const unsigned int maxStreamSize = static_cast<unsigned int>(std::numeric_limits<std::streamsize>::max());
+
 	if (entry.type == 0)
 	{
+		if (entry.realSize > maxStreamSize)
+		{
+			return false;
+		}
+
 		outBuffer.resize(entry.realSize);
 		if (entry.realSize > 0)
 		{
-			file->read(reinterpret_cast<char*>(&outBuffer[0]), entry.realSize);
-			if (static_cast<unsigned int>(file->gcount()) != entry.realSize)
+			const std::streamsize bytesToRead = static_cast<std::streamsize>(entry.realSize);
+			file->read(reinterpret_cast<char*>(&outBuffer[0]), bytesToRead);
+			if (file->gcount() != bytesToRead)
 			{
 				return false;
 			}
@@ -190,25 +205,36 @@ bool DatManager::ReadFile(const std::string& virtualPath, std::vector<unsigned c
 	}
 	else if (entry.type == 1)
 	{
-		std::vector<unsigned char> packedBuffer(entry.packedSize);
-		if (entry.packedSize > 0)
+		if (entry.packedSize > maxStreamSize)
 		{
-			file->read(reinterpret_cast<char*>(&packedBuffer[0]), entry.packedSize);
-			if (static_cast<unsigned int>(file->gcount()) != entry.packedSize)
-			{
-				return false;
-			}
+			return false;
+		}
+
+		if (entry.realSize == 0)
+		{
+			outBuffer.clear();
+			return true;
+		}
+
+		if (entry.packedSize == 0)
+		{
+			return false;
+		}
+
+		std::vector<unsigned char> packedBuffer(entry.packedSize);
+		const std::streamsize packedBytesToRead = static_cast<std::streamsize>(entry.packedSize);
+		file->read(reinterpret_cast<char*>(&packedBuffer[0]), packedBytesToRead);
+		if (file->gcount() != packedBytesToRead)
+		{
+			return false;
 		}
 
 		outBuffer.resize(entry.realSize);
-		if (entry.realSize > 0)
+		uLongf destLen = static_cast<uLongf>(entry.realSize);
+		int res = uncompress(&outBuffer[0], &destLen, &packedBuffer[0], static_cast<uLong>(entry.packedSize));
+		if (res != Z_OK || destLen != static_cast<uLongf>(entry.realSize))
 		{
-			uLongf destLen = static_cast<uLongf>(entry.realSize);
-			int res = uncompress(&outBuffer[0], &destLen, &packedBuffer[0], static_cast<uLong>(entry.packedSize));
-			if (res != Z_OK || destLen != static_cast<uLongf>(entry.realSize))
-			{
-				return false;
-			}
+			return false;
 		}
 		return true;
 	}

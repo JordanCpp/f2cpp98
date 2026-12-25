@@ -9,7 +9,7 @@ namespace Media
 	{
 	public:
 		Vec2i();
-		Vec2i(int x, int y);
+		Vec2i(int px, int py);
 		int x;
 		int y;
 	};

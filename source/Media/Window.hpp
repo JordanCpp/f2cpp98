@@ -12,8 +12,8 @@ namespace Media
 	class Window
 	{
 	private:
-		Vec2i       _size;
 		SDL_Window* _window;
+		Vec2i       _size;	
 	public:
 		SDL_Window* GetImpl();
 		Window(const Vec2i& size, const std::string& title);

@@ -17,8 +17,9 @@ bool FrmReader::Read16BE(const std::vector<unsigned char>& buf, size_t& offset, 
 		return false;
 	}
 
-	outVal = (static_cast<unsigned short>(buf[offset]) << 8) |
-		static_cast<unsigned short>(buf[offset + 1]);
+	outVal = static_cast<unsigned short>(
+		(static_cast<unsigned int>(buf[offset]) << 8) |
+		static_cast<unsigned int>(buf[offset + 1]));
 	offset += 2;
 	return true;
 }
@@ -136,12 +137,21 @@ bool FrmReader::ReadFromBuffer(const std::vector<unsigned char>& buffer, FrmSpri
 			}
 
 			size_t expectedBytes = static_cast<size_t>(frame.width) * static_cast<size_t>(frame.height);
-			if (pixelDataSize != expectedBytes || dirPos + pixelDataSize > buffer.size())
+			if (pixelDataSize != expectedBytes || pixelDataSize > buffer.size() - dirPos)
 			{
 				return false;
 			}
 
-			frame.indices.assign(buffer.begin() + dirPos, buffer.begin() + dirPos + pixelDataSize);
+			if (pixelDataSize > 0)
+			{
+				const unsigned char* src = &buffer[0] + dirPos;
+				frame.indices.assign(src, src + pixelDataSize);
+			}
+			else
+			{
+				frame.indices.clear();
+			}
+
 			dirPos += pixelDataSize;
 		}
 	}

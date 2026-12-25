@@ -47,8 +47,9 @@ bool MapReader::Read16BE(const std::vector<unsigned char>& buf, size_t& offset, 
 		return false;
 	}
 
-	outVal = (static_cast<unsigned short>(buf[offset]) << 8) |
-		static_cast<unsigned short>(buf[offset + 1]);
+	outVal = static_cast<unsigned short>(
+		(static_cast<unsigned int>(buf[offset]) << 8) |
+		static_cast<unsigned int>(buf[offset + 1]));
 	offset += 2;
 	return true;
 }
@@ -251,8 +252,9 @@ bool MapReader::ReadObject(const std::vector<unsigned char>& buf, size_t& offset
 
 	if (outObj.inventoryCount > 0)
 	{
-		outObj.inventory.resize(static_cast<size_t>(outObj.inventoryCount));
-		for (int i = 0; i < outObj.inventoryCount; ++i)
+		const size_t invCount = static_cast<size_t>(outObj.inventoryCount);
+		outObj.inventory.resize(invCount);
+		for (size_t i = 0; i < invCount; ++i)
 		{
 			int itemQuantity = 0;
 			if (!Read32SignedBE(buf, offset, itemQuantity))
@@ -315,12 +317,12 @@ bool MapReader::ReadFromBuffer(const std::vector<unsigned char>& buffer, MapData
 
 	offset = MAP_HEADER_SIZE;
 
-	size_t varsBytes = (static_cast<size_t>(outMap.numGlobalVars) + static_cast<size_t>(outMap.numLocalVars)) * 4;
-	if (offset + varsBytes > buffer.size())
+	const size_t totalVars = static_cast<size_t>(outMap.numGlobalVars) + static_cast<size_t>(outMap.numLocalVars);
+	if (totalVars > (buffer.size() - offset) / 4)
 	{
 		return false;
 	}
-	offset += varsBytes;
+	offset += totalVars * 4;
 
 	outMap.levels[0].exists = ((outMap.flags & 0x2) == 0);
 	outMap.levels[1].exists = ((outMap.flags & 0x4) == 0);
@@ -368,8 +370,9 @@ bool MapReader::ReadFromBuffer(const std::vector<unsigned char>& buffer, MapData
 			return false;
 		}
 
-		outMap.levels[lvl].objects.resize(static_cast<size_t>(levelObjCount));
-		for (int i = 0; i < levelObjCount; ++i)
+		const size_t objCount = static_cast<size_t>(levelObjCount);
+		outMap.levels[lvl].objects.resize(objCount);
+		for (size_t i = 0; i < objCount; ++i)
 		{
 			if (!ReadObject(buffer, offset, outMap.levels[lvl].objects[i]) ||
 				outMap.levels[lvl].objects[i].pid == 0)

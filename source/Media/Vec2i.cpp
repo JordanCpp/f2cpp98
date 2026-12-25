@@ -10,9 +10,9 @@ namespace Media
 	{
 	}
 
-	Vec2i::Vec2i(int x, int y) :
-		x(x),
-		y(y)
+	Vec2i::Vec2i(int px, int py) :
+		x(px),
+		y(py)
 	{
 	}
 }

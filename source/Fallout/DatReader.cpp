@@ -123,9 +123,10 @@ bool DatReader::Next(DirEntry& outEntry)
 	if (filenameSize > 0)
 	{
 		std::vector<char> nameBuf(filenameSize);
-		_stream.read(&nameBuf[0], filenameSize);
+		const std::streamsize bytesToRead = static_cast<std::streamsize>(filenameSize);
+		_stream.read(&nameBuf[0], bytesToRead);
 
-		if (static_cast<unsigned int>(_stream.gcount()) != filenameSize)
+		if (_stream.gcount() != bytesToRead)
 		{
 			_currentIndex = _filesTotal;
 			return false;
