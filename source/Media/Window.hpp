@@ -3,9 +3,10 @@
 #ifndef MEDIA_WINDOW_HPP
 #define MEDIA_WINDOW_HPP
 
-#include <SDL.h>
 #include <string>
 #include <Media/Vec2i.hpp>
+
+struct SDL_Window;
 
 namespace Media
 {

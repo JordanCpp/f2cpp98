@@ -4,8 +4,8 @@
 #define GUI_BUTTON_HPP
 
 #include <string>
-#include <Media/TextManager.hpp>
 #include <GUI/Widget.hpp>
+#include <Media/TextManager.hpp>
 
 namespace Gui
 {

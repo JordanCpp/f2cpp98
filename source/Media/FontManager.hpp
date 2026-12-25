@@ -4,8 +4,9 @@
 #define MEDIA_FONT_MANAGER_HPP
 
 #include <map>
-#include <SDL_ttf.h>
 #include <Media/Render.hpp>
+
+struct TTF_Font;
 
 namespace Media
 {

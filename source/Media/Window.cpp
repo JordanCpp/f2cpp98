@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later Copyright (C) 2026-present Evgeny Zoshchuk (JordanCpp)
 
+#include <SDL.h>
 #include <stdexcept>
 #include <Media/Window.hpp>
 

@@ -3,9 +3,10 @@
 #ifndef MEDIA_TEXTURE_HPP
 #define MEDIA_TEXTURE_HPP
 
-#include <SDL.h>
 #include <Media/Color.hpp>
 #include <Media/Vec2i.hpp>
+
+struct SDL_Texture;
 
 namespace Media
 {

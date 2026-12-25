@@ -6,6 +6,8 @@
 #include <Media/Window.hpp>
 #include <Media/Color.hpp>
 
+struct SDL_Renderer;
+
 namespace Media
 {
 	class Texture;
