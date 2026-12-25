@@ -89,7 +89,7 @@ namespace Fallout
 		bool Read32SignedBE(const std::vector<unsigned char>& buf, size_t& offset, int& outVal);
 		bool SkipMapScripts(const std::vector<unsigned char>& buf, size_t& offset);
 		bool GetProtoSubType(unsigned int pid, unsigned int& outSubType);
-		bool ReadObject(const std::vector<unsigned char>& buf, size_t& offset, MapObject& outObj);
+		bool ReadObject(const std::vector<unsigned char>& buf, size_t& offset, unsigned int mapVersion, MapObject& outObj);
 	public:
 		MapReader(ProtoManager& protoManager);
 		bool ReadFromBuffer(const std::vector<unsigned char>& buffer, MapData& outMap);

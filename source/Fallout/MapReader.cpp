@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later Copyright (C) 2026-present Evgeny Zoshchuk (JordanCpp)
 
-#include <cstring>
-#include <Fallout/MapReader.hpp>
-#include "LstReader.hpp"
+#include <string.h>
 #include <stdexcept>
-#include <Media/Utils.hpp>
 #include <algorithm>
+#include <Media/Utils.hpp>
+#include <Fallout/MapReader.hpp>
+#include <Fallout/LstReader.hpp>
 
 using namespace Fallout;
 
-const size_t MAP_HEADER_SIZE  = 236;
-const size_t MAP_TILES_WIDTH  = 100;
+const size_t MAP_HEADER_SIZE = 236;
+const size_t MAP_TILES_WIDTH = 100;
 const size_t MAP_TILES_HEIGHT = 100;
-const size_t MAP_TILES_COUNT  = MAP_TILES_WIDTH * MAP_TILES_HEIGHT;
+const size_t MAP_TILES_COUNT = MAP_TILES_WIDTH * MAP_TILES_HEIGHT;
 
 struct MapObjectDepthCompare
 {
@@ -156,7 +156,7 @@ bool MapReader::GetProtoSubType(unsigned int pid, unsigned int& outSubType)
 	return true;
 }
 
-bool MapReader::ReadObject(const std::vector<unsigned char>& buf, size_t& offset, MapObject& outObj)
+bool MapReader::ReadObject(const std::vector<unsigned char>& buf, size_t& offset, unsigned int mapVersion, MapObject& outObj)
 {
 	if (offset + 88 > buf.size())
 	{
@@ -221,9 +221,13 @@ bool MapReader::ReadObject(const std::vector<unsigned char>& buf, size_t& offset
 			return false;
 		}
 
-		if (proto->subType == 0 || proto->subType == 3 || proto->subType == 4)
+		if (proto->subType == 0)
 		{
 			extraBytes = 4;
+		}
+		else if (proto->subType == 3 || proto->subType == 4)
+		{
+			extraBytes = (mapVersion == 20) ? 8 : 4;
 		}
 		else if (proto->subType == 1 || proto->subType == 2)
 		{
@@ -261,7 +265,7 @@ bool MapReader::ReadObject(const std::vector<unsigned char>& buf, size_t& offset
 			{
 				return false;
 			}
-			if (!ReadObject(buf, offset, outObj.inventory[i]))
+			if (!ReadObject(buf, offset, mapVersion, outObj.inventory[i]))
 			{
 				return false;
 			}
@@ -291,7 +295,7 @@ bool MapReader::ReadFromBuffer(const std::vector<unsigned char>& buffer, MapData
 	}
 
 	char nameBuf[17];
-	std::memcpy(nameBuf, &buffer[offset], 16);
+	memcpy(nameBuf, &buffer[offset], 16);
 	nameBuf[16] = '\0';
 	outMap.name = nameBuf;
 	offset += 16;
@@ -374,7 +378,7 @@ bool MapReader::ReadFromBuffer(const std::vector<unsigned char>& buffer, MapData
 		outMap.levels[lvl].objects.resize(objCount);
 		for (size_t i = 0; i < objCount; ++i)
 		{
-			if (!ReadObject(buffer, offset, outMap.levels[lvl].objects[i]) ||
+			if (!ReadObject(buffer, offset, outMap.version, outMap.levels[lvl].objects[i]) ||
 				outMap.levels[lvl].objects[i].pid == 0)
 			{
 				return false;
